@@ -33,9 +33,9 @@
   function applyTheme(t, persist) {
     document.documentElement.setAttribute('data-theme', t);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t === 'light' ? '#F5F1E6' : '#0A0C12');
-    // lockups: dark transparent cutout on light paper, inverted on dark
-    var src = t === 'light' ? '/assets/logo-cutout-07-transparent.png' : '/assets/logo-cutout-07-inverted.png';
+    if (meta) meta.setAttribute('content', t === 'light' ? '#F5F1E6' : '#0B0A08');
+    // lockups (vector, brand/logo/): ink on light paper, reversed (cream) on dark
+    var src = t === 'light' ? '/assets/logo-lockup.svg' : '/assets/logo-lockup-reversed.svg';
     Array.prototype.forEach.call(document.querySelectorAll('.brand img, .foot-brand img'), function (im) {
       if (im.getAttribute('src') !== src) im.src = src;
     });
@@ -750,10 +750,13 @@
      NETWORK TOPOLOGY — the mesh, actually: tenants -> AI gateway
      -> GPU cards, with live traffic and per-card utilization.
      ================================================================ */
-  function Topology(stage) {
+  function Topology(stage, vertical) {
     var NS = 'http://www.w3.org/2000/svg';
-    var W = 1000, H = 440;
-    var gw = { x: 470, y: 200 };
+    // wide: tenants left → gateway → cards right. vertical (narrow containers,
+    // phones/tablets): tenants on top in two columns → gateway → cards in a row,
+    // so the whole mesh fits the width without sideways scrolling
+    var W = vertical ? 360 : 1000, H = vertical ? 520 : 440;
+    var gw = vertical ? { x: 140, y: 262 } : { x: 470, y: 200 };
     var tenants = [
       { id: 'tenant-01', who: 'fintech', share: 18 },
       { id: 'tenant-02', who: 'university', share: 12 },
@@ -772,10 +775,14 @@
     var TEN_X = 40, TEN_W = 10;
     var GPU_X = 800, GPU_W = 170, GPU_H = 74;
     var gpuY = [52, 188, 324];
+    if (vertical) { GPU_W = 108; GPU_H = 92; }
+    function tenPos(i) { return vertical ? { x: 14 + (i % 2) * 176, y: 14 + Math.floor(i / 2) * 44 } : { x: TEN_X, y: 24 + i * 50 }; }
+    function gpuPos(i) { return vertical ? { x: 6 + i * 118, y: 410 } : { x: GPU_X, y: gpuY[i] }; }
+    var BAR_W = vertical ? GPU_W - 28 : GPU_W - 84;
 
     var svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    svg.setAttribute('class', 'topo-svg');
+    svg.setAttribute('class', 'topo-svg' + (vertical ? ' topo-v' : ''));
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', 'Network topology: eight tenants route through the AI gateway to shared GPU cards');
 
@@ -792,17 +799,19 @@
     // tenant edges + nodes
     var tPaths = [];
     tenants.forEach(function (tn, i) {
-      var y = 24 + i * 50;
-      var d = 'M ' + (TEN_X + TEN_W) + ' ' + (y + 5) + ' Q ' + ((TEN_X + TEN_W + gw.x) / 2) + ' ' + (y + 5) + ' ' + (gw.x - 44) + ' ' + (gw.y + i * 2 - 4);
+      var tp = tenPos(i), tx = tp.x, y = tp.y;
+      var d = vertical
+        ? 'M ' + (tx + 5) + ' ' + (y + TEN_W) + ' Q ' + (tx + 5) + ' ' + ((y + gw.y) / 2 + 30) + ' ' + (gw.x + (i - 3.5) * 4) + ' ' + (gw.y - 44)
+        : 'M ' + (tx + TEN_W) + ' ' + (y + 5) + ' Q ' + ((tx + TEN_W + gw.x) / 2) + ' ' + (y + 5) + ' ' + (gw.x - 44) + ' ' + (gw.y + i * 2 - 4);
       var p = elNS('path', { d: d, 'class': 'edge' });
       gEdges.appendChild(p); tPaths.push(p);
       var g = elNS('g', { 'class': 'tnode', tabindex: '0' });
-      g.appendChild(elNS('rect', { x: TEN_X, y: y, width: TEN_W, height: TEN_W, rx: 2, 'class': 'node-t' }));
-      g.appendChild(elNS('text', { x: TEN_X + 22, y: y + 8, 'class': 'node-lbl' }, tn.id));
-      g.appendChild(elNS('text', { x: TEN_X + 22, y: y + 20, 'class': 'node-sub' }, tn.who + ' \u00b7 ' + tn.share + '% fair-share'));
+      g.appendChild(elNS('rect', { x: tx, y: y, width: TEN_W, height: TEN_W, rx: 2, 'class': 'node-t' }));
+      g.appendChild(elNS('text', { x: tx + 18, y: y + 8, 'class': 'node-lbl' }, tn.id));
+      g.appendChild(elNS('text', { x: tx + 18, y: y + 20, 'class': 'node-sub' }, tn.who + ' \u00b7 ' + tn.share + '% share'));
       gNodes.appendChild(g);
       g._tip = tn.id + ' \u00b7 ' + tn.who + '\nfair-share ' + tn.share + '% \u00b7 metered per second\nbilled per second, only while running';
-      g._cx = TEN_X + 60; g._cy = y + 12;
+      g._cx = tx + 60; g._cy = y + 12;
       bindTip(g);
     });
 
@@ -817,43 +826,50 @@
     gwG._cx = gw.x; gwG._cy = gw.y;
     bindTip(gwG);
 
-    // frontier relay (dashed)
-    var frY = 404;
-    var frP = elNS('path', { d: 'M ' + gw.x + ' ' + (gw.y + 40) + ' L ' + gw.x + ' ' + frY, 'class': 'edge', 'stroke-dasharray': '4 4', stroke: 'rgba(201,162,39,0.35)' });
+    // frontier relay (dashed): below the gateway (wide) or beside it (vertical)
+    var frX = vertical ? 222 : gw.x - 86, frY = vertical ? gw.y - 17 : 404, frW = vertical ? 132 : 172, frH = vertical ? 34 : 30;
+    var frP = elNS('path', { d: vertical ? 'M ' + (gw.x + 57) + ' ' + gw.y + ' L ' + frX + ' ' + gw.y : 'M ' + gw.x + ' ' + (gw.y + 40) + ' L ' + gw.x + ' ' + frY, 'class': 'edge', 'stroke-dasharray': '4 4', stroke: 'rgba(201,162,39,0.35)' });
     gEdges.appendChild(frP);
     var fr = elNS('g', { 'class': 'fr', tabindex: '0' });
-    fr.appendChild(elNS('rect', { x: gw.x - 86, y: frY, width: 172, height: 30, rx: 5, fill: 'rgba(20,18,12,0.9)', stroke: 'rgba(201,162,39,0.35)' }));
-    fr.appendChild(elNS('text', { x: gw.x, y: frY + 13, 'class': 'node-sub', 'text-anchor': 'middle' }, 'frontier relay \u00b7 claude'));
-    fr.appendChild(elNS('text', { x: gw.x, y: frY + 24, 'class': 'node-sub', 'text-anchor': 'middle', fill: 'rgba(122,116,102,0.8)' }, 'via in-region egress'));
+    fr.appendChild(elNS('rect', { x: frX, y: frY, width: frW, height: frH, rx: 5, 'class': 'fr-body' }));
+    fr.appendChild(elNS('text', { x: frX + frW / 2, y: frY + frH / 2 - 2, 'class': 'node-sub', 'text-anchor': 'middle' }, 'frontier relay \u00b7 claude'));
+    fr.appendChild(elNS('text', { x: frX + frW / 2, y: frY + frH / 2 + 9, 'class': 'node-sub fr-sub', 'text-anchor': 'middle' }, 'via in-region egress'));
     gNodes.appendChild(fr);
     fr._tip = 'frontier models (Anthropic)\nrouted through the in-region relay\nno data settlement abroad';
-    fr._cx = gw.x; fr._cy = frY + 15;
+    fr._cx = frX + frW / 2; fr._cy = frY + frH / 2;
     bindTip(fr);
 
     // GPU edges + nodes
     var gpuPaths = [];
     var gpuLabels = ['vllm \u00b7 qwen3.8', 'inference \u00b7 visual', 'big-vram \u00b7 fine-tune'];
     gpus.forEach(function (gp, i) {
-      var y = gpuY[i];
-      var d = 'M ' + (gw.x + 44) + ' ' + (gw.y + (i - 1) * 26) + ' Q ' + ((gw.x + GPU_X) / 2) + ' ' + (y + GPU_H / 2) + ' ' + GPU_X + ' ' + (y + GPU_H / 2);
+      var gpp = gpuPos(i), gx = gpp.x, y = gpp.y;
+      var d = vertical
+        ? 'M ' + (gw.x + (i - 1) * 22) + ' ' + (gw.y + 44) + ' Q ' + (gw.x + (i - 1) * 22) + ' ' + ((gw.y + y) / 2 + 20) + ' ' + (gx + GPU_W / 2) + ' ' + y
+        : 'M ' + (gw.x + 44) + ' ' + (gw.y + (i - 1) * 26) + ' Q ' + ((gw.x + GPU_X) / 2) + ' ' + (y + GPU_H / 2) + ' ' + GPU_X + ' ' + (y + GPU_H / 2);
       var p = elNS('path', { d: d, 'class': 'edge model' });
       gEdges.appendChild(p);
       var mp = elNS('path', { d: d, fill: 'none', stroke: 'none' });
       gEdges.appendChild(mp);
       gpuPaths.push(mp);
-      var mx = (gw.x + GPU_X) / 2 + 30, my = (gw.y + (i - 1) * 26 + y + GPU_H / 2) / 2 - 6;
-      gEdges.appendChild(elNS('text', { x: mx, y: my, 'class': 'lbl', 'text-anchor': 'middle' }, gpuLabels[i]));
+      if (!vertical) {
+        var mx = (gw.x + GPU_X) / 2 + 30, my = (gw.y + (i - 1) * 26 + y + GPU_H / 2) / 2 - 6;
+        gEdges.appendChild(elNS('text', { x: mx, y: my, 'class': 'lbl', 'text-anchor': 'middle' }, gpuLabels[i]));
+      }
       var g = elNS('g', { 'class': 'gpu-node', tabindex: '0' });
-      g.appendChild(elNS('rect', { x: GPU_X, y: y, width: GPU_W, height: GPU_H, rx: 8 }));
-      g.appendChild(elNS('text', { x: GPU_X + 14, y: y + 24, 'class': 'gname' }, gp.name));
-      g.appendChild(elNS('text', { x: GPU_X + 14, y: y + 38, 'class': 'gsub' }, gp.sub));
-      g.appendChild(elNS('rect', { x: GPU_X + 14, y: y + 48, width: GPU_W - 84, height: 5, rx: 2.5, 'class': 'utilbg' }));
-      g.appendChild(elNS('rect', { x: GPU_X + 14, y: y + 48, width: (GPU_W - 84) * gp.util / 100, height: 5, rx: 2.5, 'class': 'utilfg' }));
-      g.appendChild(elNS('text', { x: GPU_X + GPU_W - 14, y: y + 56, 'class': 'utiltxt', 'text-anchor': 'end' }, gp.util + '%'));
+      var px = vertical ? 10 : 14;
+      g.appendChild(elNS('rect', { x: gx, y: y, width: GPU_W, height: GPU_H, rx: 8 }));
+      g.appendChild(elNS('text', { x: gx + px, y: y + 24, 'class': 'gname' }, vertical ? gp.name.replace('RTX PRO ', 'RTX ') : gp.name));
+      var subs = vertical ? gp.sub.split(' \u00b7 ') : [gp.sub];
+      subs.forEach(function (sl, si) { g.appendChild(elNS('text', { x: gx + px, y: y + 38 + si * 12, 'class': 'gsub' }, sl)); });
+      var by = vertical ? y + 66 : y + 48;
+      g.appendChild(elNS('rect', { x: gx + px, y: by, width: BAR_W, height: 5, rx: 2.5, 'class': 'utilbg' }));
+      g.appendChild(elNS('rect', { x: gx + px, y: by, width: BAR_W * gp.util / 100, height: 5, rx: 2.5, 'class': 'utilfg' }));
+      g.appendChild(elNS('text', vertical ? { x: gx + px, y: by + 17, 'class': 'utiltxt' } : { x: gx + GPU_W - 14, y: y + 56, 'class': 'utiltxt', 'text-anchor': 'end' }, gp.util + '%'));
       gNodes.appendChild(g);
       g._gpu = gp; g._utilBar = g.querySelector('.utilfg'); g._utilTxt = g.querySelector('.utiltxt');
       g._tip = gp.name + '\n' + gp.util + '% util \u00b7 ' + (i === 0 ? 8 : 1) + (i === 0 ? ' tenants' : ' model') + '\n' + gp.sub + '\nHAMi fair-share \u00b7 metered per second';
-      g._cx = GPU_X + GPU_W / 2; g._cy = y + GPU_H / 2;
+      g._cx = gx + GPU_W / 2; g._cy = y + GPU_H / 2;
       bindTip(g);
     });
 
@@ -896,7 +912,7 @@
     function bump(gn) {
       if (!gn || !gn._gpu) return;
       gn._gpu.util = Math.min(99, gn._gpu.util + 1.5);
-      gn._utilBar.setAttribute('width', (GPU_W - 84) * gn._gpu.util / 100);
+      gn._utilBar.setAttribute('width', BAR_W * gn._gpu.util / 100);
       gn._utilTxt.textContent = Math.round(gn._gpu.util) + '%';
     }
     function tick(now) {
@@ -922,12 +938,13 @@
     var spawnTimer = 0.3;
 
     // utilization drift
+    var driftId = null;
     if (!reduce) {
-      setInterval(function () {
+      driftId = setInterval(function () {
         gNodes.querySelectorAll('.gpu-node').forEach(function (gn) {
           if (!gn._gpu) return;
           gn._gpu.util = Math.max(gn._gpu.base, Math.min(99, gn._gpu.base + (Math.random() * 10 - 5) + (gn._gpu.util - gn._gpu.base) * 0.6));
-          gn._utilBar.setAttribute('width', (GPU_W - 84) * gn._gpu.util / 100);
+          gn._utilBar.setAttribute('width', BAR_W * gn._gpu.util / 100);
           gn._utilTxt.textContent = Math.round(gn._gpu.util) + '%';
         });
       }, 2200);
@@ -953,18 +970,35 @@
         spk.c.setAttribute('cx', spt.x); spk.c.setAttribute('cy', spt.y);
       }
     }
+    var io = null, dead = false;
     if ('IntersectionObserver' in window && !reduce) {
-      new IntersectionObserver(function (es) {
-        es.forEach(function (e) { e.isIntersecting ? start() : stopFn(); });
-      }, { rootMargin: '200px' }).observe(stage);
+      io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (!dead) { e.isIntersecting ? start() : stopFn(); } });
+      }, { rootMargin: '200px' });
+      io.observe(stage);
     }
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) stopFn(); else start();
-    });
+    function onVis() { if (dead) return; if (document.hidden) stopFn(); else start(); }
+    document.addEventListener('visibilitychange', onVis);
+    // torn down when the layout flips between wide and vertical
+    this.destroy = function () {
+      dead = true; stopFn(); if (driftId) clearInterval(driftId); if (io) io.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
+      stage.innerHTML = '';
+    };
   }
 
   var topoStage = document.querySelector('.topo-stage');
-  if (topoStage) new Topology(topoStage);
+  if (topoStage) {
+    // narrow containers get the vertical layout; rebuild only when it flips
+    var TOPO_V = 720, topoV = topoStage.clientWidth < TOPO_V, topo = new Topology(topoStage, topoV), topoT = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(topoT);
+      topoT = setTimeout(function () {
+        var v = topoStage.clientWidth < TOPO_V;
+        if (v !== topoV) { topoV = v; topo.destroy(); topo = new Topology(topoStage, v); }
+      }, 150);
+    });
+  }
 
   /* ---------- mail copy button ---------- */
   var copyBtn = document.querySelector('.mailrow .copy');

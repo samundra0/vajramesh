@@ -46,17 +46,17 @@
   var UNROLL_W = 11, UNROLL_R = 2.6, UNROLL_X = 1.3;
   var MODES = {
     hero:    { eye: [0, 12.5, 9.0], at: [0, 0, 0.2], fov: 38, explode: 0, unroll: 0, every: [6, 4], px: 1,
-               narrow: { eye: [0, 13.5, 9.5], fov: 44, shiftY: -0.78 } },
+               narrow: { eye: [0, 13.5, 9.5], fov: 44, band: 0.6 } },
     planes:  { eye: [0, 6.8, 19.5], at: [0, 1.1, 0], fov: 30, explode: 0.5, unroll: 0, every: [6, 3], px: 0.9,
-               narrow: { eye: [0, 9.5, 34], fov: 30, shiftY: -0.36 } },
+               narrow: { eye: [0, 9.5, 34], fov: 30, band: 0.95 } },
     chip:    { eye: [0.2, 8.2, 3.3], at: [0, 0, 0], fov: 30, explode: 0, unroll: 0, every: [4, 2], px: 0.62,
-               narrow: { eye: [0.2, 21, 9.0], fov: 34, shiftY: -0.36 } },
+               narrow: { eye: [0.2, 21, 9.0], fov: 34, band: 0.9 } },
     flow:    { eye: [0, 11.5, 9.5], at: [0, 0, -0.6], fov: 40, explode: 0, unroll: 1, every: [2, 1.5], px: 0.85,
-               narrow: { eye: [0, 18, 15], fov: 36, shiftY: -0.36 } },
+               narrow: { eye: [0, 18, 15], fov: 36, band: 0.55 } },
     arrival: { eye: [0, 2.8, 9.4], at: [0, -0.2, 0.4], fov: 40, explode: 0, unroll: 0, every: [2.5, 1.5], px: 0.85, gate: Math.PI / 2,
-               narrow: { eye: [0, 3.6, 14], fov: 40, shiftY: -0.4 } },
+               narrow: { eye: [0, 3.6, 14], fov: 40, band: 0.5 } },
     lost:    { eye: [0, 15.5, 11.0], at: [0, 0, 0.2], fov: 38, explode: 0, unroll: 0, every: [5, 3], px: 1, gap: -Math.PI * 0.32,
-               narrow: { eye: [0, 19, 13], fov: 38, shiftY: -0.36 } }
+               narrow: { eye: [0, 19, 13], fov: 38, band: 0.75 } }
   };
 
   /* ---------- math ---------- */
@@ -272,6 +272,16 @@
       Array.prototype.forEach.call(host.querySelectorAll('.wrap h1, .wrap .lede, .wrap .cta-row'), function (k) { rg.selectNodeContents(k); m = Math.max(m, rg.getBoundingClientRect().right - r.left); });
       return m;
     }
+    function copyBottom(r) {
+      // bottom of the copy column (text extent), relative to the hero top
+      var m = 0, rg = document.createRange();
+      Array.prototype.forEach.call(host.querySelectorAll('.hero-copy > *, .wrap > *'), function (k) {
+        if (k.offsetParent === null) return;
+        rg.selectNodeContents(k); var b = rg.getBoundingClientRect();
+        if (b.height) m = Math.max(m, b.bottom - r.top);
+      });
+      return m;
+    }
     function layout() {
       var r = host.getBoundingClientRect();
       var wide = r.width > 900;
@@ -281,7 +291,15 @@
         shiftX = M.full ? 0.22 : (cx / r.width) * 2 - 1;
         shiftY = -0.02; eye = CAM.eye; fov = CAM.fov;
       } else {
-        shiftX = 0; shiftY = M.narrow.shiftY; fov = M.narrow.fov; eye = M.narrow.eye;   // below the copy, peeking up
+        // narrow: the copy fills the width, so the scene gets the free band
+        // BELOW the copy — measured, not guessed: centre the image in that
+        // band and pull the camera back until the scene fits its height
+        var cb = copyBottom(r), band = Math.max(150, r.height - cb - 12);
+        var yc = Math.min(r.height - 75, cb + band / 2);
+        shiftX = 0; shiftY = 1 - 2 * yc / r.height; fov = M.narrow.fov;
+        var k = Math.max(0.85, Math.min(2.6, (M.narrow.band || 0.5) * r.height / band));
+        var ne = M.narrow.eye;
+        eye = [at[0] + (ne[0] - at[0]) * k, at[1] + (ne[1] - at[1]) * k, at[2] + (ne[2] - at[2]) * k];
       }
       aspect = W / H;
       var proj = perspective(fov * Math.PI / 180, aspect, 0.1, 80);

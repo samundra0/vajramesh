@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a0c12">
+<meta name="theme-color" content="#0B0A08">
 <meta name="color-scheme" content="dark light">
 <script>(function(){var t='dark';try{t=localStorage.getItem('vm-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}document.documentElement.setAttribute('data-theme',t)})()</script>
 <link rel="canonical" href="https://vajramesh.samundrarajbajracharya.com.np/platform">
@@ -13,7 +13,8 @@
 <meta property="og:description" content="Multi-tenant GPU sharing, an AI gateway, GPU notebooks — four systems, one control plane. Sovereign: deploy where you want, however you want.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="/assets/og-image.png">
-<link rel="icon" href="/assets/favicon.ico">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +33,7 @@
 
 <header>
   <div class="wrap bar">
-    <a class="brand" href="/" aria-label="VajraMesh home"><img src="/assets/logo-cutout-07-inverted.png" width="1614" height="321" alt="VajraMesh"></a>
+    <a class="brand" href="/" aria-label="VajraMesh home"><img src="/assets/logo-lockup-reversed.svg" width="1546" height="243" alt="VajraMesh"></a>
     <button class="burger" aria-label="menu" aria-expanded="false">≡</button>
     <div class="nav" id="nav">
       <a class="l active" href="/platform">platform</a>
@@ -80,7 +81,7 @@
               <span class="c"># each tenant pod gets a slice of one card — no queue, no second card</span>
               resources:
                 limits:
-                  nvidia.com/gpumem-percentage: "12"   <span class="c"># ~8 tenants share one L4</span>
+                  nvidia.com/gpumem-percentage: "12"   <span class="c"># ~8 tenants per L4</span>
                   <span class="c"># no gpucores: pods co-schedule on the same card</span>
             </div>
             <div class="code reveal">
@@ -191,7 +192,7 @@
   <div class="wrap">
     <div class="foot-top">
       <div class="foot-brand">
-        <a class="brand" href="/" aria-label="VajraMesh home"><img src="/assets/logo-cutout-07-inverted.png" width="1614" height="321" alt="VajraMesh"></a>
+        <a class="brand" href="/" aria-label="VajraMesh home"><img src="/assets/logo-lockup-reversed.svg" width="1546" height="243" alt="VajraMesh"></a>
         <p>The orchestration layer that turns GPUs you already have into a shared, sovereign AI platform. We build the systems, not the servers.</p>
       </div>
       <div class="col">
