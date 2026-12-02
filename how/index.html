@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0c12">
+<meta name="color-scheme" content="dark light">
+<script>(function(){var t='dark';try{t=localStorage.getItem('vm-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}document.documentElement.setAttribute('data-theme',t)})()</script>
+<link rel="canonical" href="https://vajramesh.samundrarajbajracharya.com.np/how">
+<title>How it works — VajraMesh</title>
+<meta name="description" content="Three steps: tell us the workload, get the capacity plan in your currency, deploy and start sharing — billed by the second.">
+<meta property="og:title" content="How it works — VajraMesh">
+<meta property="og:description" content="Three steps. Tell us the workload, get the capacity plan in your currency, deploy and start sharing — billed by the second.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/assets/og-image.png">
+<link rel="icon" href="/assets/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+
+<div id="progress" aria-hidden="true"></div>
+
+<div class="sysbar" aria-hidden="true">
+  <div class="wrap">
+    <span class="sm-hide">gateway live</span><span class="s sm-hide">·</span><span class="ok">nominal</span>
+  </div>
+</div>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="VajraMesh home"><img src="/assets/logo-cutout-07-inverted.png" width="1614" height="321" alt="VajraMesh"></a>
+    <button class="burger" aria-label="menu" aria-expanded="false">≡</button>
+    <div class="nav" id="nav">
+      <a class="l" href="/platform">platform</a>
+      <a class="l" href="/hardware">hardware</a>
+      <a class="l active" href="/how">how it works</a>
+      <a class="l" href="/contact">contact</a>
+      <a class="pill" href="mailto:info@vajramesh.com">Contact us</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="toggle light or dark theme" title="switch theme">light</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="pagehero">
+  <canvas id="mesh" data-mode="flow" aria-hidden="true"></canvas>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow reveal"><span class="dot">⚡</span> <span>VajraMesh · how it works</span></p>
+    <h1 class="reveal">Three steps.<br><em>That's the whole process.</em></h1>
+    <p class="lede reveal">From the first email to a shared, sovereign AI platform: the workload, the plan, the deploy. The meter runs only while your jobs run — in your currency, on your compute.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cols">
+      <aside class="side">
+        <nav class="toc" aria-label="On this page">
+          <div class="toc-head">On this page</div>
+          <a href="#steps">The steps</a>
+          <a href="#need">What we need from you</a>
+          <a href="#billing">Billing, explained</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </aside>
+      <div>
+        <section id="steps">
+          <div class="block">
+            <p class="tag reveal">The steps</p>
+            <h2 class="reveal">The process</h2>
+            <div class="steps">
+              <div class="step reveal">
+                <div class="num"><b>01</b> about two minutes</div>
+                <h3>Tell us the workload</h3>
+                <p>The model, the dataset size and the GPU hours you expect. In your own words is fine.</p>
+                <span class="code"><span class="d">$</span> vajra plan --model 70b --hours 24h →</span>
+              </div>
+              <div class="step reveal">
+                <div class="num"><b>02</b> in writing</div>
+                <h3>The capacity plan</h3>
+                <p>In your currency, from the people who build it.</p>
+                <span class="code"><span class="d">→</span> plan.pdf · capacity plan · your currency</span>
+              </div>
+              <div class="step reveal">
+                <div class="num"><b>03</b> billed by the second</div>
+                <h3>Deploy and start sharing</h3>
+                <p>We stand up the systems on your GPUs (or a partner's). You start sharing cards, routing models and running notebooks — the meter runs only while your jobs run.</p>
+                <span class="code"><span class="d">$</span> vajra deploy --on your-fleet --sharing on</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="need">
+          <div class="block">
+            <p class="tag reveal">What we need from you</p>
+            <h2 class="reveal">Four things, that's all</h2>
+            <div class="need">
+              <div class="nrow reveal"><span class="nn">01</span><span>The models you want to run — or the open ones you're already using</span></div>
+              <div class="nrow reveal"><span class="nn">02</span><span>Dataset sizes and context lengths, so the cards are picked right</span></div>
+              <div class="nrow reveal"><span class="nn">03</span><span>Expected GPU-hours per month, rough is fine</span></div>
+              <div class="nrow reveal"><span class="nn">04</span><span>Where the GPUs are — yours, or a partner's</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="billing">
+          <div class="block">
+            <p class="tag reveal">Billing, explained</p>
+            <h2 class="reveal">The meter runs only while a job runs</h2>
+            <ul class="bill-list">
+              <li class="reveal"><span>Open model share</span> — per second of shared GPU time</li>
+              <li class="reveal"><span>Frontier models</span> — per token, through the in-region relay</li>
+              <li class="reveal"><span>Settlement</span> — in your currency, by invoice</li>
+              <li class="reveal"><span>Idle tenants</span> — pay nothing; the meter doesn't run</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="faq">
+          <div class="block">
+            <p class="tag reveal">FAQ</p>
+            <h2 class="reveal">The questions we get asked</h2>
+            <div class="faq">
+              <details class="reveal">
+                <summary>Is the hardware yours, or ours?</summary>
+                <p>Yours. VajraMesh is the orchestration layer — the GPUs stay yours or your partner's. We build and run the systems on top; you keep the silicon.</p>
+              </details>
+              <details class="reveal">
+                <summary>Where does the data live?</summary>
+                <p>Where your compute is. Your data is stored and processed where the GPUs are — it never has to cross a border.</p>
+              </details>
+              <details class="reveal">
+                <summary>How do shared GPUs stay fair?</summary>
+                <p>Hard memory and core quotas per tenant via HAMi, fair-share scheduling on Kubernetes, per-second metering, and idle culling. No tenant can starve another, and idle work pays nothing.</p>
+              </details>
+              <details class="reveal">
+                <summary>What models can I run?</summary>
+                <p>Anything that runs on your cards through the inference stack — the open models — plus frontier models (Anthropic / Claude) through the in-region relay, all behind one OpenAI-compatible URL.</p>
+              </details>
+              <details class="reveal">
+                <summary>What if my workload is small?</summary>
+                <p>That's the point. You take a slice of a card, billed per second, in your currency. The platform exists for exactly this workload — too small for a dedicated card, too important to run on someone else's cloud.</p>
+              </details>
+              <details class="reveal">
+                <summary>Who supports this?</summary>
+                <p>The people who build it.</p>
+              </details>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <p class="eyebrow reveal"><span>Contact</span></p>
+    <h2 class="reveal">Step one takes <em>two minutes.</em></h2>
+    <p class="sbody reveal">Send the workload — models, sizes, hours — and we'll send the plan back.</p>
+    <div class="reveal">
+      <a class="pill" href="mailto:info@vajramesh.com">Contact us</a>
+      <p class="note">one email is enough</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="brand" href="/" aria-label="VajraMesh home"><img src="/assets/logo-cutout-07-inverted.png" width="1614" height="321" alt="VajraMesh"></a>
+        <p>The orchestration layer that turns GPUs you already have into a shared, sovereign AI platform. We build the systems, not the servers.</p>
+      </div>
+      <div class="col">
+        <h5>Platform</h5>
+        <ul>
+          <li><a href="/platform">The platform</a></li>
+          <li><a href="/platform#sharing">Shared GPUs</a></li>
+          <li><a href="/platform#gateway">AI gateway</a></li>
+          <li><a href="/platform#notebooks">Notebooks</a></li>
+          <li><a href="/platform#metering">Metering</a></li>
+        </ul>
+      </div>
+      <div class="col">
+        <h5>Hardware</h5>
+        <ul>
+          <li><a href="/hardware">Target cards</a></li>
+          <li><a href="/hardware#bring">Bring your GPUs</a></li>
+        </ul>
+      </div>
+      <div class="col">
+        <h5>Contact</h5>
+        <ul>
+          <li><a href="/how">How it works</a></li>
+          <li><a href="/how#faq">FAQ</a></li>
+          <li><a href="mailto:info@vajramesh.com">info@vajramesh.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 VajraMesh</span>
+      <a href="mailto:info@vajramesh.com">info@vajramesh.com</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/mandala.js" defer></script>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

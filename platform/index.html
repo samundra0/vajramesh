@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0c12">
+<meta name="color-scheme" content="dark light">
+<script>(function(){var t='dark';try{t=localStorage.getItem('vm-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}document.documentElement.setAttribute('data-theme',t)})()</script>
+<link rel="canonical" href="https://vajramesh.samundrarajbajracharya.com.np/platform">
+<title>Platform — VajraMesh</title>
+<meta name="description" content="One control plane, four systems: multi-tenant GPU sharing, an AI gateway with one OpenAI-compatible API (open models + Claude), GPU notebooks, and the dashboard that runs them all. Deploy on the GPUs you already have.">
+<meta property="og:title" content="Platform — VajraMesh">
+<meta property="og:description" content="Multi-tenant GPU sharing, an AI gateway, GPU notebooks — four systems, one control plane. Sovereign: deploy where you want, however you want.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/assets/og-image.png">
+<link rel="icon" href="/assets/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+
+<div id="progress" aria-hidden="true"></div>
+
+<div class="sysbar" aria-hidden="true">
+  <div class="wrap">
+    <span class="sm-hide">gateway live</span><span class="s sm-hide">·</span><span class="ok">nominal</span>
+  </div>
+</div>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="VajraMesh home"><img src="/assets/logo-cutout-07-inverted.png" width="1614" height="321" alt="VajraMesh"></a>
+    <button class="burger" aria-label="menu" aria-expanded="false">≡</button>
+    <div class="nav" id="nav">
+      <a class="l active" href="/platform">platform</a>
+      <a class="l" href="/hardware">hardware</a>
+      <a class="l" href="/how">how it works</a>
+      <a class="l" href="/contact">contact</a>
+      <a class="pill" href="mailto:info@vajramesh.com">Contact us</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="toggle light or dark theme" title="switch theme">light</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="pagehero">
+  <canvas id="mesh" data-mode="planes" aria-hidden="true"></canvas>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow reveal"><span class="dot">⚡</span> <span>VajraMesh · platform</span></p>
+    <h1 class="reveal">One control plane.<br><em>Four systems.</em></h1>
+    <p class="lede reveal">Four systems, one control plane: the sharing engine, the AI gateway, GPU notebooks, and the dashboard that runs them. We build the orchestration layer — it runs on the GPUs you or your partner already have.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cols">
+      <aside class="side">
+        <nav class="toc" aria-label="On this page">
+          <div class="toc-head">On this page</div>
+          <a href="#sharing">The sharing engine</a>
+          <a href="#gateway">The AI gateway</a>
+          <a href="#notebooks">GPU notebooks</a>
+          <a href="#control">The control plane</a>
+          <a href="#mesh-live">How a request moves</a>
+          <a href="#metering">Metering</a>
+        </nav>
+      </aside>
+      <div>
+        <section id="sharing">
+          <div class="block">
+            <p class="tag reveal">Sharing engine · flagship</p>
+            <h2 class="reveal">Multi-tenant GPU sharing</h2>
+            <p class="sbody reveal">Many tenants on one card. HAMi gives each tenant a fair, hard quota of the card's memory and cores; Kubernetes schedules the work; KEDA scales it to zero and back on demand; CRIU checkpoints jobs so they can pause and resume. No queue, no second card, and the meter runs only while a job runs. The card stays yours.</p>
+            <div class="code pre reveal">
+              <span class="c"># each tenant pod gets a slice of one card — no queue, no second card</span>
+              resources:
+                limits:
+                  nvidia.com/gpumem-percentage: "12"   <span class="c"># ~8 tenants share one L4</span>
+                  <span class="c"># no gpucores: pods co-schedule on the same card</span>
+            </div>
+            <div class="code reveal">
+              <span class="d">$</span> vllm serve qwen3.8 --gpu-memory-utilization 0.99
+            </div>
+            <p class="code-note reveal">The card stays yours — we ship the systems, not the silicon.</p>
+          </div>
+        </section>
+
+        <section id="gateway">
+          <div class="block">
+            <p class="tag reveal">AI gateway</p>
+            <h2 class="reveal">One OpenAI-compatible API</h2>
+            <p class="sbody reveal">One URL serves everything: open models (vLLM) on your cards, and frontier models (Anthropic / Claude) through the in-region relay. Swap one field and the same code reaches a different model — your integrations never change. Billed per token, in your currency.</p>
+            <div class="code pre reveal">
+              <span class="d">$</span> curl https://api.vajramesh.com/v1/chat/completions \
+              <span class="d">$</span>   -H "Authorization: Bearer ***" \
+              <span class="d">$</span>   -d '{"model": "qwen3.8", "messages": [{"role":"user","content":"Hello"}]}'
+              <span class="c"># flip one field and the same URL serves the frontier models:</span>
+              <span class="c"># -d '{"model": "claude", ...}'</span>
+            </div>
+            <p class="code-note reveal">Open models are billed per second of shared GPU time. Frontier models are billed per token — the relay stays in your region.</p>
+          </div>
+        </section>
+
+        <section id="notebooks">
+          <div class="block">
+            <p class="tag reveal">Notebooks</p>
+            <h2 class="reveal">GPU notebooks</h2>
+            <p class="sbody reveal">GPU-backed Jupyter with a fair share per person — each user gets a quota of shared card time, and idle sessions cull themselves so a forgotten tab never holds the fleet.</p>
+            <div class="code reveal">
+              <span class="d">$</span> vajra notebooks --per-user 12% --idle-cull 30m
+            </div>
+          </div>
+        </section>
+
+        <section id="control">
+          <div class="block">
+            <p class="tag reveal">Control plane</p>
+            <h2 class="reveal">The control plane</h2>
+            <p class="sbody reveal">The dashboard where you operate the whole system: tenancy and quotas, scheduling and utilization, the AI gateway, and observability across every GPU the platform runs on. What you see is what your tenants get — no hidden state.</p>
+          </div>
+        </section>
+
+        <section id="mesh-live">
+          <div class="block">
+            <p class="tag reveal">The mesh</p>
+            <h2 class="reveal">How a request moves</h2>
+            <p class="sbody reveal">Every tenant's request lands on one OpenAI-compatible URL. The AI gateway picks the model and the card and balances the load across them. The traffic here is simulated — hover any node.</p>
+            <div class="topo reveal">
+              <div class="topo-head">
+                <span>network · demo</span>
+                <div class="lg">
+                  <span><i class="sw" style="background:rgba(237,231,216,.5)"></i>tenant traffic</span>
+                  <span><i class="sw" style="background:var(--gold)"></i>model route</span>
+                  <span><i class="sw" style="background:transparent;border-top:2px dashed var(--gold);height:0"></i>frontier relay</span>
+                </div>
+              </div>
+              <div class="topo-stage"></div>
+              <div class="topo-cap">Simulated traffic · utilization bars move as requests land</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="metering">
+          <div class="block">
+            <p class="tag reveal">Metering</p>
+            <h2 class="reveal">Metering, in your currency</h2>
+            <p class="sbody reveal">Everything is metered to the second. The meter runs only while a job runs — idle tenants pay nothing.</p>
+            <div class="price-table reveal">
+              <div class="pt-row">
+                <span class="pt-k">open model share</span>
+                <span class="pt-v">per second of GPU time</span>
+                <span class="pt-s">only while your job runs</span>
+              </div>
+              <div class="pt-row">
+                <span class="pt-k">frontier tokens</span>
+                <span class="pt-v">per token</span>
+                <span class="pt-s">the relay stays in your region</span>
+              </div>
+              <div class="pt-row">
+                <span class="pt-k">metering</span>
+                <span class="pt-v">per-second granularity</span>
+                <span class="pt-s">the meter runs only while a job runs</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <p class="eyebrow reveal"><span>Contact</span></p>
+    <h2 class="reveal">Runs on <em>your</em> GPUs.</h2>
+    <p class="sbody reveal">Tell us the workload and we'll send the capacity plan in your currency.</p>
+    <div class="reveal">
+      <a class="pill" href="mailto:info@vajramesh.com">Contact us</a>
+      <p class="note">or read <a class="inline" href="/hardware">the hardware page</a> first</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="brand" href="/" aria-label="VajraMesh home"><img src="/assets/logo-cutout-07-inverted.png" width="1614" height="321" alt="VajraMesh"></a>
+        <p>The orchestration layer that turns GPUs you already have into a shared, sovereign AI platform. We build the systems, not the servers.</p>
+      </div>
+      <div class="col">
+        <h5>Platform</h5>
+        <ul>
+          <li><a href="/platform">The platform</a></li>
+          <li><a href="/platform#sharing">Shared GPUs</a></li>
+          <li><a href="/platform#gateway">AI gateway</a></li>
+          <li><a href="/platform#notebooks">Notebooks</a></li>
+          <li><a href="/platform#metering">Metering</a></li>
+        </ul>
+      </div>
+      <div class="col">
+        <h5>Hardware</h5>
+        <ul>
+          <li><a href="/hardware">Target cards</a></li>
+          <li><a href="/hardware#bring">Bring your GPUs</a></li>
+        </ul>
+      </div>
+      <div class="col">
+        <h5>Contact</h5>
+        <ul>
+          <li><a href="/how">How it works</a></li>
+          <li><a href="/how#faq">FAQ</a></li>
+          <li><a href="mailto:info@vajramesh.com">info@vajramesh.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 VajraMesh</span>
+      <a href="mailto:info@vajramesh.com">info@vajramesh.com</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/mandala.js" defer></script>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

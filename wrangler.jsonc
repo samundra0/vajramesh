@@ -1,0 +1,17 @@
+// Cloudflare Workers — static assets only (no Worker script).
+// Workers Builds runs `npx wrangler deploy` on every push to main.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // must match the Worker's name in the Cloudflare dashboard, or the build fails
+  "name": "vajramesh",
+  "compatibility_date": "2026-12-02",
+  "assets": {
+    // the repo root is the site; .assetsignore keeps repo files out of the upload
+    "directory": "./",
+    // unknown paths get 404.html with a real 404 status
+    "not_found_handling": "404-page",
+    // every link, canonical and sitemap URL is slash-less (/platform): serve
+    // platform/index.html there directly; /platform/ redirects to /platform
+    "html_handling": "drop-trailing-slash"
+  }
+}

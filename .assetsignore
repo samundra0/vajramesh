@@ -1,0 +1,9 @@
+# Files in the repo that must NOT be served as public assets
+# (the asset directory is the repo root — see wrangler.jsonc)
+.git
+.gitignore
+.assetsignore
+.wrangler
+node_modules
+wrangler.jsonc
+README.md
